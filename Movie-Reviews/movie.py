@@ -70,18 +70,59 @@ Building the model. It just sets up the layers
 from tensorflow import keras
 from tensorflow.keras import layers
 
+# Create a sequential model
 model = keras.Sequential([
+    # Dense allows for each of the 10,000 word slots to connect to the 16
+    # units (with its own weight)
+    # The 16 units are the 16 learned features and relu turns 
+    # any negative value into a 0 and keeps the positive values as is
     layers.Dense(16, activation="relu"),
+    # Combines the first layer feature into a higher-level pattern
     layers.Dense(16, activation="relu"),
+    # Squashes any num into the range 0 to 1 to have to output as a probability
     layers.Dense(1, activation="sigmoid")
 ])
 
 """
 Compiling the model
 """
+
+# Call compile on the model and use rmsprop to decide how much each 
+# weight needs to change after ever batch of reviews
+# So the optimizer decides how to adjust the weights to fix the loss
 model.compile(optimizer="rmsprop",
+              # Gives a wrongness score 
               loss="binary_crossentropy",
+              # Reports the percentage of reviews labeled correctly
               metrics=["accuracy"])
+
+"""
+Validating your approach:
+Setting aside a validation set
+"""
+# Take the first 10_000 training values as validation data
+x_val = x_train[:10000]
+# Takes the rest as the training portion
+partial_x_train = x_train[10000:]
+# Split the labels the same way
+y_val = y_train[:10000]
+partial_y_train = y_train[10000:]
+
+"""
+training the model
+"""
+# Train tge inputs and labels 
+history = model.fit(partial_x_train,
+                    partial_y_train,
+                    # Runs through the training reviews 20 times 
+                    epochs=20,
+                    # Batches help conserve memory and speed up the process slightly 
+                    batch_size=512,
+                    # Scores after batches
+                    validation_data=(x_val, y_val))
+history_dict = history.history
+history_dict.keys()
+
 
 
 print(len(train_data))
