@@ -77,8 +77,9 @@ model = keras.Sequential([
     # The 16 units are the 16 learned features and relu turns 
     # any negative value into a 0 and keeps the positive values as is
     layers.Dense(16, activation="relu"),
+    # Removing to match model 2
     # Combines the first layer feature into a higher-level pattern
-    layers.Dense(16, activation="relu"),
+    #layers.Dense(16, activation="relu"),
     # Squashes any num into the range 0 to 1 to have to output as a probability
     layers.Dense(1, activation="sigmoid")
 ])
@@ -123,7 +124,68 @@ history = model.fit(partial_x_train,
 history_dict = history.history
 history_dict.keys()
 
+""" 
+Plotting the training and validation test: Makes two graphs one for loss
+and one for accuracy
+"""
+# plotting module import: A standard graphing library
+import matplotlib.pyplot as plt
+# Gets the dict out of history and helps keep the lines shorter
+history_dict = history.history
+# Pull out two lists
+loss_values = history_dict["loss"]
+val_loss_values = history_dict["val_loss"]
+# Make the x-axis values
+epochs = range(1, len(loss_values) + 1)
+# Plots the training loss 
+plt.plot(epochs, loss_values, "bo", label="Training loss")
+# Plots the validation loss
+plt.plot(epochs, val_loss_values, "b", label="Validation loss")
+plt.title("Training and validation loss")
+plt.xlabel("Epochs")
+plt.ylabel("Loss")
+plt.legend()
+plt.show()
+
+"""
+Plotting the training and validation accuracy
+"""
+# Clear the figure
+plt.clf()
+# Pull out the lists and change the labels and title to say accuracy
+acc = history_dict["accuracy"]
+val_acc = history_dict["val_accuracy"]
+plt.plot(epochs, acc, "bo", label="Training acc")
+plt.plot(epochs, val_acc, "b", label="Validation acc")
+plt.title("Training and validation accuracy")
+plt.xlabel("Epochs")
+plt.ylabel("Accuracy")
+plt.legend()
+plt.show()
 
 
-print(len(train_data))
-print(len(test_data))
+"""
+Retraining a model from scratch
+"""
+
+# Builds a new model to start fresh from our old model
+# Just changing how long it trains not the design
+model = keras.Sequential([
+    layers.Dense(16, activation="tanh"),
+    # Book used a second hidden layer but changing to one for better results
+    # layers.Dense(16, activation="tanh"),
+    layers.Dense(1, activation="sigmoid")
+])
+# Compile the same way as our old model 
+model.compile(optimizer="rmsprop",
+              loss="binary_crossentropy",
+              metrics=["accuracy"])
+# Train it with the fit method
+model.fit(x_train, y_train, epochs=4, batch_size=512)
+# Evaluate on the test set by running the model on the 25,000 test reviews
+# and compares i guesses with the real labels1
+results = model.evaluate(x_test, y_test)
+results
+
+# Predict on the test reviews 
+model.predict(x_test)
