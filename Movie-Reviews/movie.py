@@ -171,7 +171,7 @@ Retraining a model from scratch
 # Builds a new model to start fresh from our old model
 # Just changing how long it trains not the design
 model = keras.Sequential([
-    layers.Dense(16, activation="tanh"),
+    layers.Dense(16, activation="relu"),
     # Book used a second hidden layer but changing to one for better results
     # layers.Dense(16, activation="tanh"),
     layers.Dense(1, activation="sigmoid")
